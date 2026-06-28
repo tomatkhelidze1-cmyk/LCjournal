@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ka">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>თრეიდინგ ჟურნალი (Cloud Pro)</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ავტორიზაციის (Login/Register) ეკრანი -->
+    <div id="authScreen">
+      <div class="glass-panel auth-box">
+        <h2 id="authTitle">სისტემაში შესვლა</h2>
+        <form id="authForm" class="auth-form">
+          <div class="input-group" id="nameGroup" style="display: none">
+            <input type="text" id="authName" placeholder="ნიქნეიმი / სახელი" />
+          </div>
+
+          <div class="input-group">
+            <input
+              type="email"
+              id="authEmail"
+              placeholder="ელ-ფოსტა"
+              required
+            />
+          </div>
+
+          <div class="input-group">
+            <input
+              type="password"
+              id="authPassword"
+              placeholder="პაროლი (მინ. 6 სიმბოლო)"
+              required
+            />
+            <i
+              class="fa-regular fa-eye toggle-password-btn"
+              id="togglePasswordBtn"
+            ></i>
+          </div>
+
+          <button type="submit" id="authSubmitBtn" class="auth-btn">
+            შესვლა
+          </button>
+        </form>
+        <div id="authErrorMsg">არასწორი პაროლი ან მეილი.</div>
+        <p id="toggleAuthMode" class="toggle-auth">
+          არ გაქვს ექაუნთი? დარეგისტრირდი
+        </p>
+      </div>
+    </div>
+
+    <!-- მთავარი დაშბორდი -->
+    <div class="dashboard-container" id="appScreen">
+      <header class="animate-item" style="animation-delay: 0.1s">
+        <div class="logo-area">
+          <h1>თრეიდინგ ჟურნალი</h1>
+          <p>Cloud სინქრონიზაცია</p>
+        </div>
+        <div class="header-actions">
+          <div class="user-greeting" id="userGreetingElement">
+            <i class="fa-solid fa-user-astronaut"></i>
+            <span id="displayNameDisplay">User</span>
+          </div>
+          <button class="btn-logout" id="logoutBtn" title="გასვლა">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+          <button class="btn-add" id="openModalBtn">
+            <i class="fa-solid fa-plus"></i> თრეიდის დამატება
+          </button>
+        </div>
+      </header>
+
+      <!-- სტატისტიკა -->
+      <section class="stats-grid">
+        <div
+          class="stat-card glass-panel animate-item"
+          style="animation-delay: 0.2s"
+        >
+          <div class="card-title">Win Rate</div>
+          <div class="card-value mono-font" id="statWinRate">0%</div>
+          <div class="card-icon"><i class="fa-solid fa-crosshairs"></i></div>
+        </div>
+        <div
+          class="stat-card glass-panel animate-item"
+          style="animation-delay: 0.3s"
+        >
+          <div class="card-title">ჯამური P&L</div>
+          <div class="card-value mono-font" id="statTotalPnL">$0</div>
+          <div class="card-icon"><i class="fa-solid fa-wallet"></i></div>
+        </div>
+        <div
+          class="stat-card glass-panel animate-item"
+          style="animation-delay: 0.4s"
+        >
+          <div class="card-title">Profit Factor</div>
+          <div class="card-value mono-font" id="statProfitFactor">0.00</div>
+          <div class="card-icon">
+            <i class="fa-solid fa-scale-balanced"></i>
+          </div>
+        </div>
+        <div
+          class="stat-card glass-panel animate-item"
+          style="animation-delay: 0.5s"
+        >
+          <div class="card-title">სტრიკი</div>
+          <div
+            class="card-value mono-font"
+            id="statStreak"
+            style="color: var(--text-muted)"
+          >
+            0 -
+          </div>
+          <div class="card-icon"><i class="fa-solid fa-fire"></i></div>
+        </div>
+      </section>
+
+      <!-- ცხრილი და კვირები -->
+      <div class="middle-grid">
+        <section class="glass-panel animate-item" style="animation-delay: 0.6s">
+          <h2 class="section-title" id="tradesSectionTitle">
+            <i class="fa-solid fa-list" style="color: var(--accent-blue)"></i>
+            ბოლო თრეიდები
+          </h2>
+          <div style="overflow-x: auto; max-height: 400px">
+            <table>
+              <thead>
+                <tr>
+                  <th>თარიღი</th>
+                  <th>აქტივი</th>
+                  <th>სტრატეგია</th>
+                  <th>შედეგი</th>
+                  <th style="text-align: right">P&L</th>
+                  <th style="text-align: center">მოქმედება</th>
+                </tr>
+              </thead>
+              <tbody id="tradesTableBody"></tbody>
+            </table>
+            <div
+              id="emptyTableMsg"
+              style="
+                text-align: center;
+                color: var(--text-muted);
+                padding: 20px;
+                display: none;
+              "
+            >
+              ჟურნალი ცარიელია. დაამატე პირველი თრეიდი.
+            </div>
+          </div>
+        </section>
+
+        <section class="glass-panel animate-item" style="animation-delay: 0.7s">
+          <h2 class="section-title">
+            <i class="fa-solid fa-chart-bar" style="color: var(--success)"></i>
+            მიმდინარე თვის კვირები
+          </h2>
+          <div class="weekly-list" id="weeklyListContainer"></div>
+        </section>
+      </div>
+
+      <!-- კალენდარი -->
+      <section class="glass-panel animate-item" style="animation-delay: 0.8s">
+        <div class="calendar-wrapper">
+          <div class="calendar-header">
+            <div class="month-title">
+              <i
+                class="fa-regular fa-calendar"
+                style="color: var(--accent-blue)"
+              ></i>
+              <button class="month-nav-btn" id="prevMonthBtn">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <span
+                id="calendarMonthLabel"
+                style="min-width: 130px; text-align: center"
+                >თვე წელი</span
+              >
+              <button class="month-nav-btn" id="nextMonthBtn">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+            <div class="calendar-legend">
+              <div class="legend-item">
+                <div class="legend-box lb-win"></div>
+                მოგებიანი დღე
+              </div>
+              <div class="legend-item">
+                <div class="legend-box lb-loss"></div>
+                წამგებიანი დღე
+              </div>
+              <div class="legend-item">
+                <div class="legend-box lb-empty"></div>
+                არ მივაჭრია
+              </div>
+            </div>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- მოდალი 1: თრეიდის დამატება -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal-content">
+        <button class="modal-close" id="closeModalBtn">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <h2
+          style="
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+          "
+        >
+          თრეიდის დამატება
+        </h2>
+
+        <form class="journal-form" id="tradeForm">
+          <div class="form-group full-width">
+            <label>თარიღი</label>
+            <input type="date" id="tradeDate" required />
+          </div>
+          <div class="form-group">
+            <label>აქტივი (მაგ. NQ, EUR/USD)</label>
+            <input type="text" id="pair" required />
+          </div>
+          <div class="form-group">
+            <label>სტრატეგია (Setup)</label>
+            <input type="text" id="strategy" required />
+          </div>
+          <div class="form-group">
+            <label>შედეგი</label>
+            <select id="result">
+              <option value="მოგება">მოგება</option>
+              <option value="წაგება">წაგება</option>
+              <option value="ნეიტრალური">ნეიტრალური (B.E.)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>მოგება/წაგება ($)</label>
+            <input
+              type="number"
+              id="pnl"
+              class="mono-font"
+              placeholder="0"
+              step="any"
+              required
+            />
+          </div>
+          <div class="form-group full-width">
+            <label>სქრინშოთი (ფოტო)</label>
+            <input
+              type="file"
+              id="screenshot"
+              accept="image/*"
+              style="padding: 9px"
+            />
+          </div>
+          <div class="form-group full-width">
+            <label>ნოუთი / ანალიზი</label>
+            <textarea
+              id="notes"
+              rows="3"
+              placeholder="რა მოხდა ამ თრეიდში? რატომ შეხვედი?"
+            ></textarea>
+          </div>
+          <button type="submit" class="btn-submit" id="submitBtn">
+            ღრუბელში შენახვა
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- მოდალი 2: ნოუთის დეტალები -->
+    <div class="modal-overlay" id="viewTradeModal">
+      <div class="modal-content">
+        <button class="modal-close" id="closeViewModalBtn">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <h2
+          id="viewModalTitle"
+          style="color: #fff; font-size: 18px; margin-bottom: 5px"
+        >
+          თრეიდის დეტალები
+        </h2>
+        <div
+          id="viewModalSubtitle"
+          style="
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+          "
+        ></div>
+
+        <label
+          style="
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+          "
+          >ჩემი ნოუთი:</label
+        >
+        <div id="viewModalNotes" class="view-details-box"></div>
+
+        <div
+          id="viewModalImageContainer"
+          class="view-image-box"
+          style="display: none"
+        >
+          <label
+            style="
+              font-size: 12px;
+              color: var(--text-muted);
+              text-transform: uppercase;
+              margin-bottom: 8px;
+              display: block;
+            "
+            >სქრინშოთი:</label
+          >
+          <img id="viewModalImage" src="" alt="Trade Screenshot" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Script Source Link -->
+    <script type="module" src="script.js"></script>
+  </body>
+</html>
